@@ -1,20 +1,23 @@
 ---
+import BoxCard from '../components/BoxCard.astro';
 import { CERT_STATUS_LABELS, certifications, roadmap, TOPIC_STATUS_LABELS } from '../data/roadmap';
 import Base from '../layouts/Base.astro';
-import { getWriteups } from '../lib/content';
+import { getBoxes, getWriteups } from '../lib/content';
 import { DIFFICULTIES, DIFFICULTY_LABELS, TOPICS } from '../lib/taxonomy';
 
+// Box entries drive everything on this page except the write-up count.
+const boxes = await getBoxes();
 const writeups = await getWriteups();
 
 const rows = roadmap.map((r) => ({
 	...r,
-	boxes: writeups.filter((w) => w.data.topics.includes(r.topic)),
+	boxes: boxes.filter(({ box }) => box.data.topics.includes(r.topic)).map(({ box }) => box),
 }));
 const studied = rows.filter((r) => r.status === 'studied').length;
 const tested = rows.filter((r) => r.boxes.length > 0).length;
 const tiers = DIFFICULTIES.map((id) => ({
 	id,
-	count: writeups.filter((w) => w.data.difficulty === id).length,
+	count: boxes.filter(({ box }) => box.data.difficulty === id).length,
 }));
 const statusBadge = { studied: 'good', 'in-progress': 'diff-practitioner', planned: 'neutral' } as const;
 const certBadge = { held: 'good', 'in-progress': 'diff-practitioner', planned: 'neutral' } as const;
@@ -24,13 +27,14 @@ const certBadge = { held: 'good', 'in-progress': 'diff-practitioner', planned: '
 	<h1>Learning progress</h1>
 	<p class="page-intro">
 		My roadmap through the PortSwigger Web Security Academy topics. A topic counts as tested once I've solved a box that
-		uses it. This page updates itself from my write-ups.
+		uses it. This page updates itself from my box entries.
 	</p>
 
 	<ul class="stats" aria-label="Summary">
 		<li><strong>{studied}/{rows.length}</strong><span>topics studied</span></li>
 		<li><strong>{tested}/{rows.length}</strong><span>topics tested in a box</span></li>
-		<li><strong>{writeups.length}</strong><span>boxes solved</span></li>
+		<li><strong>{boxes.length}</strong><span>boxes solved</span></li>
+		<li><strong>{writeups.length}</strong><span>write-ups published</span></li>
 	</ul>
 
 	<h2>Topics</h2>
@@ -53,7 +57,7 @@ const certBadge = { held: 'good', 'in-progress': 'diff-practitioner', planned: '
 							</td>
 							<td>
 								{r.boxes.length > 0 ? (
-									r.boxes.map((b) => <a href={`/writeups/${b.id}/`}>{b.data.box}</a>)
+									r.boxes.map((b) => <a href={`#box-${b.id}`}>{b.data.title}</a>)
 								) : (
 									<span class="muted">Not yet</span>
 								)}
@@ -77,6 +81,21 @@ const certBadge = { held: 'good', 'in-progress': 'diff-practitioner', planned: '
 			))
 		}
 	</ul>
+
+	<h2 id="solved-boxes">Solved boxes</h2>
+	{
+		boxes.length > 0 ? (
+			<ul class="card-grid">
+				{boxes.map((item) => (
+					<BoxCard {...item} />
+				))}
+			</ul>
+		) : (
+			<div class="empty">
+				<p>The first box is being solved now. Each one appears here as soon as its final flag is captured.</p>
+			</div>
+		)
+	}
 
 	{
 		certifications.length > 0 && (

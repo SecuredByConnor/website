@@ -23,13 +23,17 @@ Everything is driven by the header (frontmatter) at the top of each Markdown fil
 
 | What | Where | Template |
 |---|---|---|
+| Solved box | `src/content/boxes/` | `src/content/boxes/_template.md` |
 | Box write-up | `src/content/writeups/` | `src/content/writeups/_template.md` |
 | Note or cheat sheet | `src/content/notes/` | `src/content/notes/_template.md` |
 | Tool or project | `src/content/projects/` | copy an existing file |
 
 Files whose names start with `_` are ignored. Set `draft: true` to see a page on the dev server without publishing it.
 
-- **Write-ups** feed the Write-ups filters, the Practice boxes section on Projects (when `repo` is set) and the "Tested in" column on Learning progress (through `topics`).
+Boxes and write-ups are tracked separately:
+
+- **Box entries** are added as soon as a box is solved. They hold the setting, story, topics, difficulty, flag count and repo, and drive the Learning progress counts, tier totals, "Tested in" column and solved boxes list, plus the Practice boxes section on Projects (when `repo` is set).
+- **Write-ups** point at their box with `box:` and take topics and difficulty from it. Publishing one adds the "Written up" badge and link to the box, and puts it in the Write-ups list and filters.
 - **Topics and difficulty tiers** are fixed lists in `src/lib/taxonomy.ts`. Add a topic there first.
 - **Roadmap and certifications** live in `src/data/roadmap.ts`.
 
@@ -37,7 +41,7 @@ Files whose names start with `_` are ignored. Set `draft: true` to see a page on
 
 ```text
 src/
-  content/         write-ups, notes and projects (Markdown)
+  content/         boxes, write-ups, notes and projects (Markdown)
   content.config.ts  header schemas
   data/roadmap.ts  topic study status and certifications
   lib/             topic lists and content helpers

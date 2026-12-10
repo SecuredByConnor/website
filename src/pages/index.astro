@@ -1,22 +1,24 @@
 ---
+import BoxCard from '../components/BoxCard.astro';
 import WriteupCard from '../components/WriteupCard.astro';
 import { roadmap } from '../data/roadmap';
 import Base from '../layouts/Base.astro';
-import { getNotes, getProjects, getWriteups } from '../lib/content';
+import { getBoxes, getNotes, getProjects, getWriteups } from '../lib/content';
 
+const boxes = await getBoxes();
 const writeups = await getWriteups();
 const notes = await getNotes();
 const projects = await getProjects();
-const latest = writeups.slice(0, 3);
 const studied = roadmap.filter((r) => r.status === 'studied').length;
 
 // Only show a number once there is something to count.
 const stats = [
-	{ value: writeups.length, show: writeups.length > 0, label: 'boxes written up' },
+	{ value: boxes.length, label: 'boxes solved' },
+	{ value: writeups.length, label: 'write-ups published' },
 	{ value: `${studied}/${roadmap.length}`, show: studied > 0, label: 'roadmap topics studied' },
-	{ value: projects.length, show: projects.length > 0, label: 'tools and projects' },
-	{ value: notes.length, show: notes.length > 0, label: 'technique notes' },
-].filter((s) => s.show);
+	{ value: projects.length, label: 'tools and projects' },
+	{ value: notes.length, label: 'technique notes' },
+].filter((s) => s.show ?? Number(s.value) > 0);
 ---
 
 <Base>
@@ -25,8 +27,8 @@ const stats = [
 		<h1>Hi, I'm Connor.</h1>
 		<p class="lede">
 			I break web applications so they can be fixed. Between engagements I work through PortSwigger's Web Security
-			Academy and test myself on purpose-built vulnerable boxes. This site holds the write-ups from those boxes, the
-			tools I build, short technique notes and a record of what I'm learning.
+			Academy and test myself on purpose-built vulnerable boxes, each with its own made-up world and story. This site
+			holds the write-ups from those boxes, the tools I build, short technique notes and a record of what I'm learning.
 		</p>
 		<p class="actions">
 			<a class="button" href="/writeups/">Read the write-ups</a>
@@ -51,16 +53,32 @@ const stats = [
 		<a href="/writeups/">All write-ups</a>
 	</div>
 	{
-		latest.length > 0 ? (
+		writeups.length > 0 ? (
 			<ul class="card-grid">
-				{latest.map((entry) => (
-					<WriteupCard entry={entry} />
+				{writeups.slice(0, 3).map((item) => (
+					<WriteupCard {...item} />
 				))}
 			</ul>
 		) : (
 			<div class="empty">
 				<p>The first box write-up is on its way. Each one covers the findings, how I chained them and how to fix them.</p>
 			</div>
+		)
+	}
+
+	{
+		boxes.length > 0 && (
+			<>
+				<div class="section-head">
+					<h2>Recently solved</h2>
+					<a href="/progress/#solved-boxes">All solved boxes</a>
+				</div>
+				<ul class="card-grid">
+					{boxes.slice(0, 3).map((item) => (
+						<BoxCard {...item} />
+					))}
+				</ul>
+			</>
 		)
 	}
 </Base>

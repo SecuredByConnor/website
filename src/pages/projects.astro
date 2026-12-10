@@ -1,12 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
-import { getProjects, getWriteups } from '../lib/content';
+import { boxLabel, getBoxes, getProjects } from '../lib/content';
 import { DIFFICULTY_LABELS, PROJECT_STATUS_LABELS, TOPICS } from '../lib/taxonomy';
 
 const projects = await getProjects();
 
-// Box repos come straight from write-up headers: any write-up with a repo link is listed.
-const boxes = (await getWriteups()).filter((w) => w.data.repo);
+// Box repos come straight from box entries: any solved box with a public repo is listed.
+const boxes = (await getBoxes()).filter(({ box }) => box.data.repo);
 ---
 
 <Base title="Projects" description="Security tools I build and the source of the practice boxes I have solved.">
@@ -52,30 +52,33 @@ const boxes = (await getWriteups()).filter((w) => w.data.repo);
 
 	<h2>Practice boxes</h2>
 	<p class="page-intro">
-		Each box's source is published once I've solved it. The boxes are generated for me to practise on, and each repo
-		says so.
+		Each box has its own made-up setting and story. Its source is published once I've solved it; the boxes are
+		generated for me to practise on, and each repo says so.
 	</p>
 	{
 		boxes.length > 0 ? (
 			<ul class="card-grid">
-				{boxes.map(({ id, data: b }) => (
+				{boxes.map(({ box, writeup }) => (
 					<li class="card">
 						<div class="card-meta">
-							<span class={`badge diff-${b.difficulty}`}>{DIFFICULTY_LABELS[b.difficulty]}</span>
+							<span class={`badge diff-${box.data.difficulty}`}>{DIFFICULTY_LABELS[box.data.difficulty]}</span>
 						</div>
 						<h3>
-							<a class="stretched" href={b.repo} rel="noopener" target="_blank">
-								{b.box}
+							<a class="stretched" href={box.data.repo} rel="noopener" target="_blank">
+								{boxLabel(box)}
 							</a>
 						</h3>
+						<p class="box-theme">{box.data.theme}</p>
 						<ul class="chips" aria-label="Topics">
-							{b.topics.map((t) => (
+							{box.data.topics.map((t) => (
 								<li class="chip">{TOPICS[t]}</li>
 							))}
 						</ul>
-						<p class="card-links" style="margin-top: 0.9rem">
-							<a href={`/writeups/${id}/`}>Read the write-up</a>
-						</p>
+						{writeup && (
+							<p class="card-links box-links">
+								<a href={`/writeups/${writeup.id}/`}>Read the write-up</a>
+							</p>
+						)}
 					</li>
 				))}
 			</ul>

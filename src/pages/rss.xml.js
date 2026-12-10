@@ -8,11 +8,11 @@ export async function GET(context) {
 		title: `${SITE.title} write-ups`,
 		description: SITE.description,
 		site: context.site,
-		items: writeups.map((w) => ({
-			title: w.data.title,
-			description: w.data.summary,
-			pubDate: w.data.date,
-			link: `/writeups/${w.id}/`,
+		items: writeups.map(({ entry }) => ({
+			title: entry.data.title,
+			description: entry.data.summary,
+			pubDate: entry.data.date,
+			link: `/writeups/${entry.id}/`,
 		})),
 	});
 }

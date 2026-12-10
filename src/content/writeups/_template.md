@@ -1,15 +1,12 @@
 ---
-# Copy this file to a new name without the underscore, such as box-name.md, then fill it in.
-# The header drives the Write-ups filters, the Projects page (via repo) and the Learning progress page (via topics).
+# Copy this file to a new name without the underscore, such as box-codename.md, then fill it in.
+# Topics, difficulty, flags and the repo link come from the box entry in src/content/boxes/,
+# so add that first. Publishing this gives the box its "Written up" badge.
 title: "Box name: one-line hook"
-date: 2026-12-31            # the day you captured the final flag
-box: Box name
+date: 2026-12-31            # the day the write-up is published
+box: 01-box-codename        # file name of the box entry, without .md
 summary: One or two sentences on what the box is and the chain you used. Shows on cards and in search results.
-topics: [api-testing, jwt]   # ids from src/lib/taxonomy.ts
-difficulty: apprentice       # apprentice, practitioner or expert
-flags: 2
-repo: https://github.com/SecuredByConnor/box-name   # leave out until the box source is public
-draft: true                  # drafts only show on the local dev server
+draft: true                 # drafts only show on the local dev server
 ---
 
 ## Approach

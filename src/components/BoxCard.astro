@@ -1,0 +1,38 @@
+---
+import { boxLabel, formatDate, type BoxWithWriteup } from '../lib/content';
+import { DIFFICULTY_LABELS, TOPICS } from '../lib/taxonomy';
+
+type Props = BoxWithWriteup;
+
+const { box, writeup } = Astro.props;
+const b = box.data;
+---
+
+<li class="card box-card" id={`box-${box.id}`}>
+	<div class="card-meta">
+		<span class="badge good">Solved</span>
+		{
+			writeup && (
+				<a class="badge filled" href={`/writeups/${writeup.id}/`}>
+					Written up{writeup.data.draft ? ' (draft)' : ''}
+				</a>
+			)
+		}
+		<span class={`badge diff-${b.difficulty}`}>{DIFFICULTY_LABELS[b.difficulty]}</span>
+		{b.draft && <span class="badge draft">Draft</span>}
+	</div>
+	<h3>{boxLabel(box)}</h3>
+	<p class="box-theme">{b.theme}</p>
+	<p>{b.story}</p>
+	<ul class="chips" aria-label="Topics">
+		{b.topics.map((t) => <li class="chip">{TOPICS[t]}</li>)}
+	</ul>
+	<p class="card-links box-links">
+		<span class="muted">
+			Solved <time datetime={b.solved.toISOString()}>{formatDate(b.solved)}</time> &middot; {b.flags}
+			{b.flags === 1 ? 'flag' : 'flags'}
+		</span>
+		{writeup && <a href={`/writeups/${writeup.id}/`}>Read the write-up</a>}
+		{b.repo && <a href={b.repo} rel="noopener" target="_blank">Box source</a>}
+	</p>
+</li>

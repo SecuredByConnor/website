@@ -448,6 +448,40 @@ a.chip:hover {
 .badge.good {
 	color: var(--accent);
 }
+.badge.filled {
+	border-color: var(--accent);
+	background: var(--accent);
+	color: var(--on-accent);
+	text-decoration: none;
+	position: relative;
+	z-index: 1;
+}
+a.badge.filled:hover {
+	filter: brightness(1.1);
+}
+
+/* Box cards */
+.box-card {
+	scroll-margin-top: 5rem;
+}
+.box-card:target {
+	border-color: var(--accent);
+	box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.card .box-theme {
+	margin: -0.15rem 0 0.6rem;
+	font-family: var(--mono);
+	font-size: 0.8rem;
+	color: var(--accent);
+}
+.card .box-links {
+	margin-top: 0.9rem;
+	align-items: baseline;
+}
+.box-links .muted {
+	font-family: 'Atkinson', system-ui, sans-serif;
+	font-size: 0.85rem;
+}
 
 /* Empty states */
 .empty {

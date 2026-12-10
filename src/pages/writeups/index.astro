@@ -7,19 +7,20 @@ import { DIFFICULTIES, DIFFICULTY_LABELS, TOPICS, TOPIC_IDS } from '../../lib/ta
 const writeups = await getWriteups();
 const topicCounts = TOPIC_IDS.map((id) => ({
 	id,
-	count: writeups.filter((w) => w.data.topics.includes(id)).length,
+	count: writeups.filter((w) => w.box.data.topics.includes(id)).length,
 })).filter((t) => t.count > 0);
 const diffCounts = DIFFICULTIES.map((id) => ({
 	id,
-	count: writeups.filter((w) => w.data.difficulty === id).length,
+	count: writeups.filter((w) => w.box.data.difficulty === id).length,
 }));
 ---
 
 <Base title="Write-ups" description="Write-ups of vulnerable web boxes, filterable by topic and difficulty.">
 	<h1>Write-ups</h1>
 	<p class="page-intro">
-		Each box is a small, deliberately vulnerable web application built around PortSwigger Web Security Academy topics.
-		Difficulty follows PortSwigger's tiers: Apprentice, Practitioner and Expert.
+		Each box is a small, deliberately vulnerable web application with its own made-up setting, built around PortSwigger
+		Web Security Academy topics. Difficulty follows PortSwigger's tiers: Apprentice, Practitioner and Expert. Boxes I've
+		solved but not yet written up are on the <a href="/progress/#solved-boxes">progress page</a>.
 	</p>
 
 	{
@@ -52,8 +53,8 @@ const diffCounts = DIFFICULTIES.map((id) => ({
 					<p class="count" aria-live="polite" data-count />
 				</form>
 				<ul class="card-grid" data-writeups>
-					{writeups.map((entry) => (
-						<WriteupCard entry={entry} />
+					{writeups.map((item) => (
+						<WriteupCard {...item} />
 					))}
 				</ul>
 				<div class="empty" data-no-match hidden>
@@ -62,7 +63,7 @@ const diffCounts = DIFFICULTIES.map((id) => ({
 			</>
 		) : (
 			<div class="empty">
-				<p>No write-ups yet. The first box is being built now.</p>
+				<p>No write-ups yet. The first box is being solved now.</p>
 			</div>
 		)
 	}
