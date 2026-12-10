@@ -26,7 +26,7 @@ Everything is driven by the header (frontmatter) at the top of each Markdown fil
 | Solved box | `src/content/boxes/` | `src/content/boxes/_template.md` |
 | Box write-up | `src/content/writeups/` | `src/content/writeups/_template.md` |
 | Note or cheat sheet | `src/content/notes/` | `src/content/notes/_template.md` |
-| Tool or project | `src/content/projects/` | copy an existing file |
+| Tool or project | `src/content/projects/` | copy an existing file, and set `builtWith` to `me` or `ai-assisted` |
 
 Files whose names start with `_` are ignored. Set `draft: true` to see a page on the dev server without publishing it.
 

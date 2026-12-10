@@ -2,7 +2,7 @@
 import { PYTHON_REPO, pythonTools } from '../data/tracks';
 import Base from '../layouts/Base.astro';
 import { boxLabel, getBoxes, getProjects } from '../lib/content';
-import { DIFFICULTY_LABELS, PROJECT_STATUS_LABELS, TOPICS } from '../lib/taxonomy';
+import { BUILT_WITH_LABELS, DIFFICULTY_LABELS, PROJECT_STATUS_LABELS, TOPICS } from '../lib/taxonomy';
 
 const projects = await getProjects();
 
@@ -12,6 +12,7 @@ const boxes = (await getBoxes()).filter(({ box }) => box.data.repo);
 // Finished Python practice tools (src/data/tracks.ts) join the main Tools list with a tag.
 const pyTools = pythonTools.map((t) => ({
 	...t,
+	builtWith: t.builtWith ?? 'me',
 	href: PYTHON_REPO ? (t.path ? `${PYTHON_REPO}/tree/main/${t.path}` : PYTHON_REPO) : undefined,
 }));
 const hasTools = projects.length > 0 || pyTools.length > 0;
@@ -33,6 +34,7 @@ const hasTools = projects.length > 0 || pyTools.length > 0;
 							<div class="card-meta">
 								<span class={`badge ${p.status === 'archived' ? 'neutral' : 'good'}`}>{PROJECT_STATUS_LABELS[p.status]}</span>
 								{p.private && <span class="badge neutral">Private repo</span>}
+								<span class="badge neutral">{BUILT_WITH_LABELS[p.builtWith]}</span>
 							</div>
 							<h3>
 								{p.repo && !p.private ? (
@@ -57,6 +59,7 @@ const hasTools = projects.length > 0 || pyTools.length > 0;
 						<li class="card">
 							<div class="card-meta">
 								<span class="badge neutral">Python practice</span>
+								<span class="badge neutral">{BUILT_WITH_LABELS[t.builtWith]}</span>
 							</div>
 							<h3>
 								{t.href ? (

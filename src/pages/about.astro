@@ -3,6 +3,16 @@ import { LINKS } from '../consts';
 import { CERT_STATUS_LABELS, certifications } from '../data/roadmap';
 import Base from '../layouts/Base.astro';
 
+// The intro's certification clause follows the certifications data, so marking BSCP as
+// held in roadmap.ts changes "currently working towards BSCP" to "BSCP certified".
+const bscp = certifications.find((c) => c.short === 'BSCP');
+const certClause =
+	bscp?.status === 'held'
+		? `, ${bscp.short} certified`
+		: bscp?.status === 'in-progress'
+			? `, currently working towards ${bscp.short}`
+			: '';
+
 const skills = [
 	{
 		area: 'Web and API testing',
@@ -37,8 +47,8 @@ const experience = [
 			<p class="eyebrow">About</p>
 			<h1>Connor Stevenson Forrester</h1>
 			<p class="lede">
-				I'm a penetration tester specialising in web applications and APIs. I enjoy learning, and there's always
-				something new to figure out in this field.
+				I'm a penetration tester specialising in web applications and APIs{certClause}. I enjoy learning, and
+				there's always something new to figure out in this field.
 			</p>
 			<p>
 				During my degree I spent a year on an industry placement as a penetration tester, working on real engagements,

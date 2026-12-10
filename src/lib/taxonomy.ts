@@ -66,3 +66,12 @@ export const PROJECT_STATUS_LABELS: Record<ProjectStatus, string> = {
 	maintained: 'Maintained',
 	archived: 'Archived',
 };
+
+// Who built a tool, shown as a tag on the Projects page. Each tool's README carries a matching note.
+export const BUILT_WITH = ['me', 'ai-assisted'] as const;
+export type BuiltWith = (typeof BUILT_WITH)[number];
+
+export const BUILT_WITH_LABELS: Record<BuiltWith, string> = {
+	me: 'Built by me',
+	'ai-assisted': 'Built with AI assistance',
+};

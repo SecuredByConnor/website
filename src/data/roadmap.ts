@@ -67,6 +67,7 @@ export const comingUp: { number: string; title: string }[] = [
 
 export type Certification = {
 	name: string;
+	short: string; // short name used in running text, such as the About intro
 	issuer: string;
 	status: 'held' | 'in-progress' | 'planned';
 	next?: boolean; // the next planned certification; other planned ones are not shown
@@ -84,12 +85,14 @@ export const CERT_STATUS_LABELS: Record<Certification['status'], string> = {
 export const certifications: Certification[] = [
 	{
 		name: 'Burp Suite Certified Practitioner (BSCP)',
+		short: 'BSCP',
 		issuer: 'PortSwigger',
 		status: 'in-progress',
 		url: 'https://portswigger.net/web-security/certification',
 	},
 	{
 		name: 'Offensive Security Certified Professional (OSCP)',
+		short: 'OSCP',
 		issuer: 'OffSec',
 		status: 'planned',
 		next: true,

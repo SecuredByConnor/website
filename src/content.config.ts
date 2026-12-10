@@ -1,6 +1,6 @@
 import { defineCollection, reference, z } from 'astro:content';
 import { glob } from 'astro/loaders';
-import { DIFFICULTIES, NOTE_CATEGORIES, PROJECT_STATUSES, TOPIC_IDS } from './lib/taxonomy';
+import { BUILT_WITH, DIFFICULTIES, NOTE_CATEGORIES, PROJECT_STATUSES, TOPIC_IDS } from './lib/taxonomy';
 
 // Files whose names start with an underscore (such as _template.md) are ignored.
 const pattern = '**/[^_]*.{md,mdx}';
@@ -60,6 +60,8 @@ const projects = defineCollection({
 		name: z.string(),
 		summary: z.string().max(260),
 		status: z.enum(PROJECT_STATUSES),
+		// Required, so every new tool says whether it was built by me or with AI assistance.
+		builtWith: z.enum(BUILT_WITH),
 		repo: z.string().url().optional(),
 		private: z.boolean().default(false),
 		stack: z.array(z.string()).default([]),
