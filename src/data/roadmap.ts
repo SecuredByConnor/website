@@ -10,7 +10,9 @@ import { TOPIC_IDS, type TopicId } from '../lib/taxonomy';
 
 export type TopicStatus = 'studied' | 'in-progress' | 'not-started';
 
-// Topics not listed here are 'not-started'. Used for the home page's topics studied count.
+// Topics not listed here are 'not-started'. Add newly finished topics at the end: this drives
+// the topics studied count (home and Progress pages) and the Progress page's "Studied:" tags,
+// which appear in the order listed here.
 const topicStatus: Partial<Record<TopicId, TopicStatus>> = {
 	'api-testing': 'studied',
 	graphql: 'studied',
@@ -19,6 +21,11 @@ const topicStatus: Partial<Record<TopicId, TopicStatus>> = {
 	ssrf: 'studied',
 };
 
+
+// Studied topics in the order they were finished.
+export const studiedTopics: TopicId[] = (Object.keys(topicStatus) as TopicId[]).filter(
+	(t) => topicStatus[t] === 'studied',
+);
 
 export const webTopics: { topic: TopicId; status: TopicStatus }[] = TOPIC_IDS.map((topic) => ({
 	topic,

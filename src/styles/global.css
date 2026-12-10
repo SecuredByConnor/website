@@ -547,6 +547,53 @@ a.badge.filled:hover {
 	border-radius: inherit;
 	background: var(--accent);
 }
+.pbar-tags {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0.4rem 0.6rem;
+	margin-top: 0.6rem;
+}
+.pbar-tags-label {
+	font-size: 0.9rem;
+	color: var(--muted);
+}
+.pbar-more[open] {
+	flex-basis: 100%;
+}
+.pbar-more summary {
+	display: inline-block;
+	padding: 0.1rem 0.55rem;
+	border: 1px dashed var(--border);
+	border-radius: 999px;
+	font-family: var(--mono);
+	font-size: 0.78rem;
+	color: var(--muted);
+	cursor: pointer;
+	list-style: none;
+}
+.pbar-more summary::-webkit-details-marker {
+	display: none;
+}
+.pbar-more summary:hover,
+.pbar-more summary:focus-visible {
+	color: var(--accent);
+	border-color: var(--accent);
+}
+.pbar-more .more-open,
+.pbar-more[open] .more-closed {
+	display: none;
+}
+.pbar-more[open] .more-open {
+	display: inline;
+}
+.pbar-more > .chips {
+	margin-top: 0.4rem;
+}
+.chip-done .tick {
+	color: var(--accent);
+	font-weight: 700;
+}
 .pbar-next {
 	margin: 0.4rem 0 0;
 	font-size: 0.9rem;

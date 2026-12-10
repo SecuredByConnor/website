@@ -1,10 +1,10 @@
 ---
 import BoxCard from '../components/BoxCard.astro';
 import ProgressBar from '../components/ProgressBar.astro';
-import { CERT_STATUS_LABELS, certifications, comingUp, currentPhase, webTopics } from '../data/roadmap';
+import { CERT_STATUS_LABELS, certifications, comingUp, currentPhase, studiedTopics, webTopics } from '../data/roadmap';
 import Base from '../layouts/Base.astro';
 import { getBoxes } from '../lib/content';
-import { DIFFICULTIES, DIFFICULTY_LABELS } from '../lib/taxonomy';
+import { DIFFICULTIES, DIFFICULTY_LABELS, TOPICS } from '../lib/taxonomy';
 
 // Each thing appears once: the Phase 1 card (progress bars, "Now:" lines and Coming up),
 // solved boxes (once there are any) and certifications. Box entries drive the practice
@@ -16,7 +16,7 @@ const tiers = DIFFICULTIES.map((id) => ({
 }));
 
 const totalTopics = webTopics.length;
-const studied = webTopics.filter((t) => t.status === 'studied').length;
+const studied = studiedTopics.length;
 const tested = webTopics.filter((t) => boxes.some(({ box }) => box.data.topics.includes(t.topic))).length;
 const reviewed = boxes.filter(({ box }) => box.data.review?.traced).length;
 const { mooc } = currentPhase;
@@ -28,6 +28,10 @@ const bars = [
 		value: studied,
 		max: totalTopics,
 		valueText: `${studied} of ${totalTopics} studied`,
+		tagsLabel: 'Studied:',
+		tags: studiedTopics.map((t) => TOPICS[t]),
+		tagsLimit: 6,
+		tagsAllText: `All ${totalTopics} topics studied`,
 		next: currentPhase.academy.next,
 	},
 	mooc.partsDone > 0 && {

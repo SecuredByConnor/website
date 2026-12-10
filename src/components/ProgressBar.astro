@@ -1,15 +1,29 @@
 ---
-// A labelled thin progress bar with a "Next:" line underneath.
+// A labelled thin progress bar, an optional row of ticked tags (such as "Studied:")
+// and a "Next:" line underneath.
+// Tags are listed oldest first. Only the latest `tagsLimit` are shown; the earlier ones
+// sit behind a "+ N more" toggle (a native <details>, so no script is needed). When every
+// item is done, the row is replaced by a single `tagsAllText` tag.
 interface Props {
 	label: string;
 	value: number;
 	max: number;
 	valueText: string; // e.g. "5 of 31 studied"
+	tagsLabel?: string;
+	tags?: string[];
+	tagsLimit?: number;
+	tagsAllText?: string; // e.g. "All 31 topics studied"
 	next?: string;
 }
 
-const { label, value, max, valueText, next } = Astro.props;
+const { label, value, max, valueText, tagsLabel, tags = [], tagsLimit, tagsAllText, next } = Astro.props;
 const pct = max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 0;
+
+const allDone = Boolean(tagsAllText) && max > 0 && value >= max;
+const split = tagsLimit && tags.length > tagsLimit ? tags.length - tagsLimit : 0;
+const earlier = tags.slice(0, split);
+const latest = tags.slice(split);
+const listLabel = tagsLabel ? `${label}: ${tagsLabel.replace(/:$/, '')}` : label;
 ---
 
 <div class="pbar">
@@ -20,5 +34,42 @@ const pct = max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 0;
 	<div class="pbar-track" role="progressbar" aria-label={label} aria-valuemin="0" aria-valuemax={max} aria-valuenow={value} aria-valuetext={valueText}>
 		<span style={`width: ${pct}%`}></span>
 	</div>
+	{
+		allDone ? (
+			<div class="pbar-tags">
+				<span class="chip chip-done">
+					<span class="tick" aria-hidden="true">✓</span> {tagsAllText}
+				</span>
+			</div>
+		) : (
+			tags.length > 0 && (
+				<div class="pbar-tags">
+					{tagsLabel && <span class="pbar-tags-label">{tagsLabel}</span>}
+					<ul class="chips" aria-label={split > 0 ? `${listLabel}, latest` : listLabel}>
+						{latest.map((t) => (
+							<li class="chip chip-done">
+								<span class="tick" aria-hidden="true">✓</span> {t}
+							</li>
+						))}
+					</ul>
+					{split > 0 && (
+						<details class="pbar-more">
+							<summary>
+								<span class="more-closed">+ {split} more</span>
+								<span class="more-open">Show fewer</span>
+							</summary>
+							<ul class="chips" aria-label={`${listLabel}, earlier`}>
+								{earlier.map((t) => (
+									<li class="chip chip-done">
+										<span class="tick" aria-hidden="true">✓</span> {t}
+									</li>
+								))}
+							</ul>
+						</details>
+					)}
+				</div>
+			)
+		)
+	}
 	{next && <p class="pbar-next">Next: {next}</p>}
 </div>
