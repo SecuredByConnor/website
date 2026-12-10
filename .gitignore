@@ -25,3 +25,25 @@ pnpm-debug.log*
 
 # Netlify CLI
 .netlify/
+
+# more environment files (keep the example)
+.env.*
+!.env.example
+
+# keys and certificates
+*.key
+*.pem
+*.p12
+*.pfx
+
+# other logs
+*.log
+
+# private notes and scratch work (src/content/notes is public and stays tracked)
+private/
+scratch/
+*.local.*
+
+# Windows and editor files
+Thumbs.db
+*Zone.Identifier
