@@ -1,8 +1,8 @@
 export const SITE = {
 	title: 'Secured by Connor',
-	author: 'Connor Stevenson Forrester',
+	author: 'Connor Stevenson-Forrester',
 	description:
-		'Penetration testing write-ups, tools, technique notes and learning progress from Connor Stevenson Forrester.',
+		'Penetration testing write-ups, tools, technique notes and learning progress from Connor Stevenson-Forrester.',
 };
 
 export const LINKS = {
