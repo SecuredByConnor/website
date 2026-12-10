@@ -1,0 +1,83 @@
+---
+import { render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import PostToc from '../../components/PostToc.astro';
+import Base from '../../layouts/Base.astro';
+import { formatDate, getWriteups } from '../../lib/content';
+import { DIFFICULTY_LABELS, TOPICS } from '../../lib/taxonomy';
+
+export async function getStaticPaths() {
+	const entries = await getWriteups();
+	return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+interface Props {
+	entry: CollectionEntry<'writeups'>;
+}
+
+const { entry } = Astro.props;
+const d = entry.data;
+const { Content, headings } = await render(entry);
+const hasToc = headings.filter((h) => h.depth === 2).length >= 3;
+---
+
+<Base title={d.title} description={d.summary}>
+	<article>
+		<header class="post-header">
+			<p class="eyebrow"><a href="/writeups/">&larr; Write-ups</a></p>
+			{d.draft && <p class="draft-banner">Draft: this only shows on the local dev server.</p>}
+			<h1>{d.title}</h1>
+			<p class="lede">{d.summary}</p>
+			<dl class="facts">
+				<div>
+					<dt>Box</dt>
+					<dd>{d.box}</dd>
+				</div>
+				<div>
+					<dt>Difficulty</dt>
+					<dd><span class={`badge diff-${d.difficulty}`}>{DIFFICULTY_LABELS[d.difficulty]}</span></dd>
+				</div>
+				<div>
+					<dt>Solved</dt>
+					<dd><time datetime={d.date.toISOString()}>{formatDate(d.date)}</time></dd>
+				</div>
+				{
+					d.flags && (
+						<div>
+							<dt>Flags</dt>
+							<dd>{d.flags}</dd>
+						</div>
+					)
+				}
+				{
+					d.repo && (
+						<div>
+							<dt>Box source</dt>
+							<dd>
+								<a href={d.repo} rel="noopener" target="_blank">GitHub</a>
+							</dd>
+						</div>
+					)
+				}
+			</dl>
+			<ul class="chips" aria-label="Topics">
+				{
+					d.topics.map((t) => (
+						<li>
+							<a class="chip" href={`/writeups/?topic=${t}`}>
+								{TOPICS[t]}
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</header>
+
+		<div class:list={['post-body', { 'has-toc': hasToc }]}>
+			<PostToc headings={headings} />
+			<div class="prose">
+				<Content />
+			</div>
+		</div>
+	</article>
+</Base>

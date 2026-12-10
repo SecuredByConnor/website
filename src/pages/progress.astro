@@ -1,0 +1,113 @@
+---
+import { CERT_STATUS_LABELS, certifications, roadmap, TOPIC_STATUS_LABELS } from '../data/roadmap';
+import Base from '../layouts/Base.astro';
+import { getWriteups } from '../lib/content';
+import { DIFFICULTIES, DIFFICULTY_LABELS, TOPICS } from '../lib/taxonomy';
+
+const writeups = await getWriteups();
+
+const rows = roadmap.map((r) => ({
+	...r,
+	boxes: writeups.filter((w) => w.data.topics.includes(r.topic)),
+}));
+const studied = rows.filter((r) => r.status === 'studied').length;
+const tested = rows.filter((r) => r.boxes.length > 0).length;
+const tiers = DIFFICULTIES.map((id) => ({
+	id,
+	count: writeups.filter((w) => w.data.difficulty === id).length,
+}));
+const statusBadge = { studied: 'good', 'in-progress': 'diff-practitioner', planned: 'neutral' } as const;
+const certBadge = { held: 'good', 'in-progress': 'diff-practitioner', planned: 'neutral' } as const;
+---
+
+<Base title="Learning progress" description="My roadmap through PortSwigger topics, certifications and practice boxes.">
+	<h1>Learning progress</h1>
+	<p class="page-intro">
+		My roadmap through the PortSwigger Web Security Academy topics. A topic counts as tested once I've solved a box that
+		uses it. This page updates itself from my write-ups.
+	</p>
+
+	<ul class="stats" aria-label="Summary">
+		<li><strong>{studied}/{rows.length}</strong><span>topics studied</span></li>
+		<li><strong>{tested}/{rows.length}</strong><span>topics tested in a box</span></li>
+		<li><strong>{writeups.length}</strong><span>boxes solved</span></li>
+	</ul>
+
+	<h2>Topics</h2>
+	<div class="table-wrap">
+		<table class="data-table">
+			<thead>
+				<tr>
+					<th scope="col">Topic</th>
+					<th scope="col">Study</th>
+					<th scope="col">Tested in</th>
+				</tr>
+			</thead>
+			<tbody>
+				{
+					rows.map((r) => (
+						<tr>
+							<td>{TOPICS[r.topic]}</td>
+							<td>
+								<span class={`badge ${statusBadge[r.status]}`}>{TOPIC_STATUS_LABELS[r.status]}</span>
+							</td>
+							<td>
+								{r.boxes.length > 0 ? (
+									r.boxes.map((b) => <a href={`/writeups/${b.id}/`}>{b.data.box}</a>)
+								) : (
+									<span class="muted">Not yet</span>
+								)}
+							</td>
+						</tr>
+					))
+				}
+			</tbody>
+		</table>
+	</div>
+
+	<h2>Boxes solved by tier</h2>
+	<p class="page-intro">The next tier of box is built once I've captured the final flag of the one before.</p>
+	<ul class="tiers">
+		{
+			tiers.map((t) => (
+				<li class={`diff-${t.id}`}>
+					<strong>{t.count}</strong>
+					<span>{DIFFICULTY_LABELS[t.id]}</span>
+				</li>
+			))
+		}
+	</ul>
+
+	{
+		certifications.length > 0 && (
+			<>
+				<h2>Certifications</h2>
+				<div class="table-wrap">
+					<table class="data-table">
+						<thead>
+							<tr>
+								<th scope="col">Certification</th>
+								<th scope="col">Issuer</th>
+								<th scope="col">Status</th>
+							</tr>
+						</thead>
+						<tbody>
+							{certifications.map((c) => (
+								<tr>
+									<td>{c.url ? <a href={c.url} rel="noopener" target="_blank">{c.name}</a> : c.name}</td>
+									<td>{c.issuer}</td>
+									<td>
+										<span class={`badge ${certBadge[c.status]}`}>
+											{CERT_STATUS_LABELS[c.status]}
+											{c.year ? ` ${c.year}` : ''}
+										</span>
+									</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</div>
+			</>
+		)
+	}
+</Base>

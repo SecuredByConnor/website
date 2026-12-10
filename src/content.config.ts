@@ -1,19 +1,48 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
+import { DIFFICULTIES, NOTE_CATEGORIES, PROJECT_STATUSES, TOPIC_IDS } from './lib/taxonomy';
 
-const blog = defineCollection({
-	// Load Markdown and MDX files in the `src/content/blog/` directory.
-	loader: glob({ base: './src/content/blog', pattern: '**/*.{md,mdx}' }),
-	// Type-check frontmatter using a schema
-	schema: ({ image }) =>
-		z.object({
-			title: z.string(),
-			description: z.string(),
-			// Transform string to Date object
-			pubDate: z.coerce.date(),
-			updatedDate: z.coerce.date().optional(),
-			heroImage: image().optional(),
-		}),
+// Files whose names start with an underscore (such as _template.md) are ignored.
+const pattern = '**/[^_]*.{md,mdx}';
+
+const writeups = defineCollection({
+	loader: glob({ base: './src/content/writeups', pattern }),
+	schema: z.object({
+		title: z.string(),
+		date: z.coerce.date(),
+		box: z.string(),
+		summary: z.string().max(220),
+		topics: z.array(z.enum(TOPIC_IDS)).min(1),
+		difficulty: z.enum(DIFFICULTIES),
+		repo: z.string().url().optional(),
+		flags: z.number().int().positive().optional(),
+		draft: z.boolean().default(false),
+	}),
 });
 
-export const collections = { blog };
+const notes = defineCollection({
+	loader: glob({ base: './src/content/notes', pattern }),
+	schema: z.object({
+		title: z.string(),
+		summary: z.string().max(220),
+		category: z.enum(NOTE_CATEGORIES),
+		topics: z.array(z.enum(TOPIC_IDS)).default([]),
+		updated: z.coerce.date(),
+		draft: z.boolean().default(false),
+	}),
+});
+
+const projects = defineCollection({
+	loader: glob({ base: './src/content/projects', pattern }),
+	schema: z.object({
+		name: z.string(),
+		summary: z.string().max(260),
+		status: z.enum(PROJECT_STATUSES),
+		repo: z.string().url().optional(),
+		private: z.boolean().default(false),
+		stack: z.array(z.string()).default([]),
+		order: z.number().default(100),
+	}),
+});
+
+export const collections = { writeups, notes, projects };

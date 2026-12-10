@@ -1,0 +1,59 @@
+---
+import { render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import PostToc from '../../components/PostToc.astro';
+import Base from '../../layouts/Base.astro';
+import { formatDate, getNotes } from '../../lib/content';
+import { NOTE_CATEGORY_LABELS, TOPICS } from '../../lib/taxonomy';
+
+export async function getStaticPaths() {
+	const entries = await getNotes();
+	return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+interface Props {
+	entry: CollectionEntry<'notes'>;
+}
+
+const { entry } = Astro.props;
+const n = entry.data;
+const { Content, headings } = await render(entry);
+const hasToc = headings.filter((h) => h.depth === 2).length >= 3;
+---
+
+<Base title={n.title} description={n.summary}>
+	<article>
+		<header class="post-header">
+			<p class="eyebrow"><a href="/notes/">&larr; Notes</a></p>
+			{n.draft && <p class="draft-banner">Draft: this only shows on the local dev server.</p>}
+			<h1>{n.title}</h1>
+			<p class="lede">{n.summary}</p>
+			<dl class="facts">
+				<div>
+					<dt>Type</dt>
+					<dd>{NOTE_CATEGORY_LABELS[n.category]}</dd>
+				</div>
+				<div>
+					<dt>Updated</dt>
+					<dd><time datetime={n.updated.toISOString()}>{formatDate(n.updated)}</time></dd>
+				</div>
+			</dl>
+			{
+				n.topics.length > 0 && (
+					<ul class="chips" aria-label="Topics">
+						{n.topics.map((t) => (
+							<li class="chip">{TOPICS[t]}</li>
+						))}
+					</ul>
+				)
+			}
+		</header>
+
+		<div class:list={['post-body', { 'has-toc': hasToc }]}>
+			<PostToc headings={headings} />
+			<div class="prose">
+				<Content />
+			</div>
+		</div>
+	</article>
+</Base>

@@ -1,0 +1,112 @@
+---
+import WriteupCard from '../../components/WriteupCard.astro';
+import Base from '../../layouts/Base.astro';
+import { getWriteups } from '../../lib/content';
+import { DIFFICULTIES, DIFFICULTY_LABELS, TOPICS, TOPIC_IDS } from '../../lib/taxonomy';
+
+const writeups = await getWriteups();
+const topicCounts = TOPIC_IDS.map((id) => ({
+	id,
+	count: writeups.filter((w) => w.data.topics.includes(id)).length,
+})).filter((t) => t.count > 0);
+const diffCounts = DIFFICULTIES.map((id) => ({
+	id,
+	count: writeups.filter((w) => w.data.difficulty === id).length,
+}));
+---
+
+<Base title="Write-ups" description="Write-ups of vulnerable web boxes, filterable by topic and difficulty.">
+	<h1>Write-ups</h1>
+	<p class="page-intro">
+		Each box is a small, deliberately vulnerable web application built around PortSwigger Web Security Academy topics.
+		Difficulty follows PortSwigger's tiers: Apprentice, Practitioner and Expert.
+	</p>
+
+	{
+		writeups.length > 0 ? (
+			<>
+				<form class="filters" data-filters hidden aria-label="Filter write-ups">
+					<label>
+						Topic
+						<select name="topic">
+							<option value="">All topics</option>
+							{topicCounts.map((t) => (
+								<option value={t.id}>
+									{TOPICS[t.id]} ({t.count})
+								</option>
+							))}
+						</select>
+					</label>
+					<label>
+						Difficulty
+						<select name="difficulty">
+							<option value="">All difficulties</option>
+							{diffCounts.map((d) => (
+								<option value={d.id} disabled={d.count === 0}>
+									{DIFFICULTY_LABELS[d.id]} ({d.count})
+								</option>
+							))}
+						</select>
+					</label>
+					<button type="reset">Clear</button>
+					<p class="count" aria-live="polite" data-count />
+				</form>
+				<ul class="card-grid" data-writeups>
+					{writeups.map((entry) => (
+						<WriteupCard entry={entry} />
+					))}
+				</ul>
+				<div class="empty" data-no-match hidden>
+					<p>No write-ups match those filters yet.</p>
+				</div>
+			</>
+		) : (
+			<div class="empty">
+				<p>No write-ups yet. The first box is being built now.</p>
+			</div>
+		)
+	}
+</Base>
+
+<script>
+	const form = document.querySelector<HTMLFormElement>('[data-filters]');
+	if (form) {
+		const cards = [...document.querySelectorAll<HTMLElement>('[data-writeups] > li')];
+		const count = form.querySelector<HTMLElement>('[data-count]')!;
+		const noMatch = document.querySelector<HTMLElement>('[data-no-match]')!;
+		const topic = form.elements.namedItem('topic') as HTMLSelectElement;
+		const difficulty = form.elements.namedItem('difficulty') as HTMLSelectElement;
+
+		// Start from the URL, so a filtered view can be linked to (for example ?topic=jwt).
+		const params = new URLSearchParams(location.search);
+		for (const select of [topic, difficulty]) {
+			const value = params.get(select.name);
+			if (value && [...select.options].some((o) => o.value === value && !o.disabled)) select.value = value;
+		}
+
+		const apply = () => {
+			let shown = 0;
+			for (const card of cards) {
+				const match =
+					(!topic.value || (card.dataset.topics ?? '').split(' ').includes(topic.value)) &&
+					(!difficulty.value || card.dataset.difficulty === difficulty.value);
+				card.hidden = !match;
+				if (match) shown++;
+			}
+			count.textContent = `${shown} of ${cards.length} shown`;
+			noMatch.hidden = shown !== 0;
+
+			const next = new URLSearchParams();
+			if (topic.value) next.set('topic', topic.value);
+			if (difficulty.value) next.set('difficulty', difficulty.value);
+			const query = next.toString();
+			history.replaceState(null, '', query ? `?${query}` : location.pathname);
+		};
+
+		form.addEventListener('change', apply);
+		form.addEventListener('reset', () => setTimeout(apply));
+		form.addEventListener('submit', (e) => e.preventDefault());
+		form.hidden = false;
+		apply();
+	}
+</script>

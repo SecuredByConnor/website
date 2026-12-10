@@ -1,33 +1,88 @@
 ---
-import BaseHead from '../components/BaseHead.astro';
-import Footer from '../components/Footer.astro';
-import Header from '../components/Header.astro';
+import Base from '../layouts/Base.astro';
+import { getProjects, getWriteups } from '../lib/content';
+import { DIFFICULTY_LABELS, PROJECT_STATUS_LABELS, TOPICS } from '../lib/taxonomy';
+
+const projects = await getProjects();
+
+// Box repos come straight from write-up headers: any write-up with a repo link is listed.
+const boxes = (await getWriteups()).filter((w) => w.data.repo);
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <BaseHead title="Projects" description="Tools and projects I'm working on" />
-  </head>
-  <body>
-    <Header />
-    <main>
-      <h1>Projects</h1>
-      <p>This page lists the tools and projects I have built or am currently working on.</p>
+<Base title="Projects" description="Security tools I build and the source of the practice boxes I have solved.">
+	<h1>Projects</h1>
+	<p class="page-intro">Tools I build to make testing faster, and the source code of the practice boxes I've solved.</p>
 
-      <div style="display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); padding: 1rem;">
-  
-    <a href="https://github.com/SecuredByConnor/port-scanner" style="border: 1px solid #000000; padding: 1rem; border-radius: 8px; text-decoration: none;">
-        <h2>Port Scanner</h2>
-        <h4>(Currently Developing)</h4>
-        <p>A simple tool to scan a single host or IP address.</p>
-    </a>
+	<h2>Tools</h2>
+	{
+		projects.length > 0 ? (
+			<ul class="card-grid">
+				{projects.map(({ data: p }) => (
+					<li class="card">
+						<div class="card-meta">
+							<span class={`badge ${p.status === 'archived' ? 'neutral' : 'good'}`}>{PROJECT_STATUS_LABELS[p.status]}</span>
+							{p.private && <span class="badge neutral">Private repo</span>}
+						</div>
+						<h3>
+							{p.repo && !p.private ? (
+								<a class="stretched" href={p.repo} rel="noopener" target="_blank">
+									{p.name}
+								</a>
+							) : (
+								p.name
+							)}
+						</h3>
+						<p>{p.summary}</p>
+						{p.stack.length > 0 && (
+							<ul class="chips" aria-label="Built with">
+								{p.stack.map((s) => (
+									<li class="chip">{s}</li>
+								))}
+							</ul>
+						)}
+					</li>
+				))}
+			</ul>
+		) : (
+			<div class="empty">
+				<p>No tools listed yet.</p>
+			</div>
+		)
+	}
 
-  
-</div>
-
-
-    </main>
-    <Footer />
-  </body>
-</html>
+	<h2>Practice boxes</h2>
+	<p class="page-intro">
+		Each box's source is published once I've solved it. The boxes are generated for me to practise on, and each repo
+		says so.
+	</p>
+	{
+		boxes.length > 0 ? (
+			<ul class="card-grid">
+				{boxes.map(({ id, data: b }) => (
+					<li class="card">
+						<div class="card-meta">
+							<span class={`badge diff-${b.difficulty}`}>{DIFFICULTY_LABELS[b.difficulty]}</span>
+						</div>
+						<h3>
+							<a class="stretched" href={b.repo} rel="noopener" target="_blank">
+								{b.box}
+							</a>
+						</h3>
+						<ul class="chips" aria-label="Topics">
+							{b.topics.map((t) => (
+								<li class="chip">{TOPICS[t]}</li>
+							))}
+						</ul>
+						<p class="card-links" style="margin-top: 0.9rem">
+							<a href={`/writeups/${id}/`}>Read the write-up</a>
+						</p>
+					</li>
+				))}
+			</ul>
+		) : (
+			<div class="empty">
+				<p>Box repos appear here automatically once a box is solved and its source is published.</p>
+			</div>
+		)
+	}
+</Base>

@@ -1,31 +1,66 @@
 ---
-import BaseHead from '../components/BaseHead.astro';
-import Footer from '../components/Footer.astro';
-import Header from '../components/Header.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import WriteupCard from '../components/WriteupCard.astro';
+import { roadmap } from '../data/roadmap';
+import Base from '../layouts/Base.astro';
+import { getNotes, getProjects, getWriteups } from '../lib/content';
+
+const writeups = await getWriteups();
+const notes = await getNotes();
+const projects = await getProjects();
+const latest = writeups.slice(0, 3);
+const studied = roadmap.filter((r) => r.status === 'studied').length;
+
+// Only show a number once there is something to count.
+const stats = [
+	{ value: writeups.length, show: writeups.length > 0, label: 'boxes written up' },
+	{ value: `${studied}/${roadmap.length}`, show: studied > 0, label: 'roadmap topics studied' },
+	{ value: projects.length, show: projects.length > 0, label: 'tools and projects' },
+	{ value: notes.length, show: notes.length > 0, label: 'technique notes' },
+].filter((s) => s.show);
 ---
 
-<!doctype html>
-<html lang="en">
-	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-	</head>
-	<body>
-		<Header />
-		<main>
-			<h1>Hello! </h1>
-			
-			</p>
-				Welcome to my cybersecurity portfolio. My name is Connor, and I’m a recent graduate with hands-on experience in penetration testing, security analysis, and technical support. During my degree, I completed a year-long industry placement as a Penetration Tester, where I worked on real engagements, conducted vulnerability assessments, and gained practical experience with a wide range of tools, methodologies, and reporting standards. Alongside this, I’ve worked as both a 1st Line and 2nd Line Support Engineer across two different companies, giving me strong troubleshooting skills, experience with enterprise environments, and a deep understanding of how systems fail, how attackers exploit them, and how to fix issues under pressure.
-			<p>
-				I enjoy applying what I learn in practical challenges and team events. In 2024, I represented my university in the HTB University CTF competition, where our team placed 292nd out of 1,128 teams — a great experience that strengthened my problem-solving skills and broadened my understanding of real-world attack chains. 
-			<p>
-				I started this blog in November 2025 to document my ongoing technical development. Here, I publish detailed write-ups of the labs I complete from PortSwigger’s Web Security Academy, HTB Academy, and other practical training platforms. Each write-up focuses on methodology, what I learned, and how the technique applies to real-world security testing. This portfolio is designed not just to demonstrate what I’ve completed, but to show my approach to problem-solving, analysis, and continuous learning as I build my skills toward a full-time role in offensive security.
-			<p>
-				Thanks for visiting — I update this site regularly as I complete more labs, challenges, and personal projects.
-			<p>
+<Base>
+	<section class="hero">
+		<p class="eyebrow">Penetration tester</p>
+		<h1>Hi, I'm Connor.</h1>
+		<p class="lede">
+			I break web applications so they can be fixed. Between engagements I work through PortSwigger's Web Security
+			Academy and test myself on purpose-built vulnerable boxes. This site holds the write-ups from those boxes, the
+			tools I build, short technique notes and a record of what I'm learning.
+		</p>
+		<p class="actions">
+			<a class="button" href="/writeups/">Read the write-ups</a>
+			<a class="button ghost" href="/progress/">See my progress</a>
+		</p>
+		{
+			stats.length > 0 && (
+				<ul class="stats" aria-label="At a glance">
+					{stats.map((s) => (
+						<li>
+							<strong>{s.value}</strong>
+							<span>{s.label}</span>
+						</li>
+					))}
+				</ul>
+			)
+		}
+	</section>
 
-		</main>
-		<Footer />
-	</body>
-</html>
+	<div class="section-head">
+		<h2>Latest write-ups</h2>
+		<a href="/writeups/">All write-ups</a>
+	</div>
+	{
+		latest.length > 0 ? (
+			<ul class="card-grid">
+				{latest.map((entry) => (
+					<WriteupCard entry={entry} />
+				))}
+			</ul>
+		) : (
+			<div class="empty">
+				<p>The first box write-up is on its way. Each one covers the findings, how I chained them and how to fix them.</p>
+			</div>
+		)
+	}
+</Base>

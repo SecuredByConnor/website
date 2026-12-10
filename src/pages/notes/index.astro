@@ -1,0 +1,53 @@
+---
+import Base from '../../layouts/Base.astro';
+import { formatDate, getNotes } from '../../lib/content';
+import { NOTE_CATEGORIES, NOTE_CATEGORY_LABELS, TOPICS } from '../../lib/taxonomy';
+
+const notes = await getNotes();
+const groups = NOTE_CATEGORIES.map((category) => ({
+	category,
+	items: notes.filter((n) => n.data.category === category),
+})).filter((g) => g.items.length > 0);
+---
+
+<Base title="Notes" description="Short technique notes and payload lists from my testing.">
+	<h1>Notes and cheat sheets</h1>
+	<p class="page-intro">Short notes on techniques and the payload lists I reach for. Kept brief on purpose.</p>
+
+	{
+		groups.length > 0 ? (
+			groups.map((g) => (
+				<section>
+					<h2>{NOTE_CATEGORY_LABELS[g.category]}</h2>
+					<ul class="card-grid">
+						{g.items.map(({ id, data: n }) => (
+							<li class="card">
+								<div class="card-meta">
+									<span>Updated {formatDate(n.updated)}</span>
+									{n.draft && <span class="badge draft">Draft</span>}
+								</div>
+								<h3>
+									<a class="stretched" href={`/notes/${id}/`}>
+										{n.title}
+									</a>
+								</h3>
+								<p>{n.summary}</p>
+								{n.topics.length > 0 && (
+									<ul class="chips" aria-label="Topics">
+										{n.topics.map((t) => (
+											<li class="chip">{TOPICS[t]}</li>
+										))}
+									</ul>
+								)}
+							</li>
+						))}
+					</ul>
+				</section>
+			))
+		) : (
+			<div class="empty">
+				<p>No notes yet.</p>
+			</div>
+		)
+	}
+</Base>
