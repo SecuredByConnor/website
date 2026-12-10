@@ -1,106 +1,136 @@
 ---
 import BoxCard from '../components/BoxCard.astro';
-import { CERT_STATUS_LABELS, certifications, roadmap, TOPIC_STATUS_LABELS } from '../data/roadmap';
+import ProgressBar from '../components/ProgressBar.astro';
+import { CERT_STATUS_LABELS, certifications, comingUp, currentPhase, webTopics } from '../data/roadmap';
 import Base from '../layouts/Base.astro';
-import { getBoxes, getWriteups } from '../lib/content';
-import { DIFFICULTIES, DIFFICULTY_LABELS, TOPICS } from '../lib/taxonomy';
+import { getBoxes } from '../lib/content';
+import { DIFFICULTIES, DIFFICULTY_LABELS } from '../lib/taxonomy';
 
-// Box entries drive everything on this page except the write-up count.
+// Each thing appears once: the Phase 1 card (progress bars, "Now:" lines and Coming up),
+// solved boxes (once there are any) and certifications. Box entries drive the practice
+// box and code review bars, the tier totals and the solved box cards.
 const boxes = await getBoxes();
-const writeups = await getWriteups();
-
-const rows = roadmap.map((r) => ({
-	...r,
-	boxes: boxes.filter(({ box }) => box.data.topics.includes(r.topic)).map(({ box }) => box),
-}));
-const studied = rows.filter((r) => r.status === 'studied').length;
-const tested = rows.filter((r) => r.boxes.length > 0).length;
 const tiers = DIFFICULTIES.map((id) => ({
 	id,
 	count: boxes.filter(({ box }) => box.data.difficulty === id).length,
 }));
-const statusBadge = { studied: 'good', 'in-progress': 'diff-practitioner', planned: 'neutral' } as const;
+
+const totalTopics = webTopics.length;
+const studied = webTopics.filter((t) => t.status === 'studied').length;
+const tested = webTopics.filter((t) => boxes.some(({ box }) => box.data.topics.includes(t.topic))).length;
+const reviewed = boxes.filter(({ box }) => box.data.review?.traced).length;
+const { mooc } = currentPhase;
+
+// A bar only appears once its track has progress.
+const bars = [
+	studied > 0 && {
+		label: 'Academy topics',
+		value: studied,
+		max: totalTopics,
+		valueText: `${studied} of ${totalTopics} studied`,
+		next: currentPhase.academy.next,
+	},
+	mooc.partsDone > 0 && {
+		label: mooc.name,
+		value: mooc.partsDone,
+		max: mooc.totalParts,
+		valueText: `Part ${mooc.partsDone} of ${mooc.totalParts} done`,
+		next: mooc.partsDone < mooc.totalParts ? `Part ${mooc.partsDone + 1}` : undefined,
+	},
+	boxes.length > 0 && {
+		label: 'Practice boxes',
+		value: tested,
+		max: totalTopics,
+		valueText: `${boxes.length} solved, ${tested} of ${totalTopics} topics tested`,
+		next: currentPhase.boxes.next,
+	},
+	reviewed > 0 && {
+		label: 'Code review',
+		value: reviewed,
+		max: boxes.length,
+		valueText: `${reviewed} of ${boxes.length} solved boxes reviewed`,
+		next: currentPhase.codeReview.next,
+	},
+].filter((b) => b !== false);
+
+const nowLines = currentPhase.now.filter((n) =>
+	n.until === 'boxes' ? boxes.length === 0 : n.until === 'review' ? boxes.length > 0 && reviewed === 0 : mooc.partsDone === 0,
+);
+
 const certBadge = { held: 'good', 'in-progress': 'diff-practitioner', planned: 'neutral' } as const;
+const shownCerts = certifications.filter((c) => c.status !== 'planned' || c.next);
 ---
 
-<Base title="Learning progress" description="My roadmap through PortSwigger topics, certifications and practice boxes.">
+<Base title="Learning progress" description="My offensive security roadmap: what's done, what's in progress and what's next.">
 	<h1>Learning progress</h1>
 	<p class="page-intro">
-		My roadmap through the PortSwigger Web Security Academy topics. A topic counts as tested once I've solved a box that
-		uses it. This page updates itself from my box entries.
+		What I've finished, what I'm working on and what's next. I move on to the next phase once I'm solid on the current
+		one, not against a deadline. Solved practice boxes update this page automatically.
 	</p>
 
-	<ul class="stats" aria-label="Summary">
-		<li><strong>{studied}/{rows.length}</strong><span>topics studied</span></li>
-		<li><strong>{tested}/{rows.length}</strong><span>topics tested in a box</span></li>
-		<li><strong>{boxes.length}</strong><span>boxes solved</span></li>
-		<li><strong>{writeups.length}</strong><span>write-ups published</span></li>
-	</ul>
-
-	<h2>Topics</h2>
-	<div class="table-wrap">
-		<table class="data-table">
-			<thead>
-				<tr>
-					<th scope="col">Topic</th>
-					<th scope="col">Study</th>
-					<th scope="col">Tested in</th>
-				</tr>
-			</thead>
-			<tbody>
-				{
-					rows.map((r) => (
-						<tr>
-							<td>{TOPICS[r.topic]}</td>
-							<td>
-								<span class={`badge ${statusBadge[r.status]}`}>{TOPIC_STATUS_LABELS[r.status]}</span>
-							</td>
-							<td>
-								{r.boxes.length > 0 ? (
-									r.boxes.map((b) => <a href={`#box-${b.id}`}>{b.data.title}</a>)
-								) : (
-									<span class="muted">Not yet</span>
-								)}
-							</td>
-						</tr>
-					))
-				}
-			</tbody>
-		</table>
-	</div>
-
-	<h2>Boxes solved by tier</h2>
-	<p class="page-intro">The next tier of box is built once I've captured the final flag of the one before.</p>
-	<ul class="tiers">
+	<h2 id="roadmap">Roadmap</h2>
+	<section class="phase phase-in-progress" aria-labelledby="phase-current">
+		<div class="phase-head">
+			<span class="phase-number">Phase {currentPhase.number}</span>
+			<h3 class="phase-title" id="phase-current">{currentPhase.title}</h3>
+			<span class="badge diff-practitioner">In progress</span>
+		</div>
 		{
-			tiers.map((t) => (
-				<li class={`diff-${t.id}`}>
-					<strong>{t.count}</strong>
-					<span>{DIFFICULTY_LABELS[t.id]}</span>
-				</li>
-			))
+			bars.length > 0 && (
+				<div class="pbars">
+					{bars.map((b) => (
+						<ProgressBar {...b} />
+					))}
+				</div>
+			)
 		}
-	</ul>
+		{
+			nowLines.length > 0 && (
+				<ul class="now-lines">
+					{nowLines.map((n) => (
+						<li>
+							<strong>Now:</strong> {n.text}
+						</li>
+					))}
+				</ul>
+			)
+		}
+		{
+			comingUp.length > 0 && (
+				<p class="coming-up">
+					Coming up: {comingUp.map((c) => `Phase ${c.number}, ${c.title}`).join(' \u00b7 ')}
+				</p>
+			)
+		}
+	</section>
 
-	<h2 id="solved-boxes">Solved boxes</h2>
 	{
-		boxes.length > 0 ? (
-			<ul class="card-grid">
-				{boxes.map((item) => (
-					<BoxCard {...item} />
-				))}
-			</ul>
-		) : (
-			<div class="empty">
-				<p>The first box is being solved now. Each one appears here as soon as its final flag is captured.</p>
-			</div>
+		boxes.length > 0 && (
+			<>
+				<h2>Boxes solved by tier</h2>
+				<ul class="tiers">
+					{tiers.map((t) => (
+						<li class={`diff-${t.id}`}>
+							<strong>{t.count}</strong>
+							<span>{DIFFICULTY_LABELS[t.id]}</span>
+						</li>
+					))}
+				</ul>
+
+				<h2 id="solved-boxes">Solved boxes</h2>
+				<ul class="card-grid">
+					{boxes.map((item) => (
+						<BoxCard {...item} />
+					))}
+				</ul>
+			</>
 		)
 	}
 
 	{
-		certifications.length > 0 && (
+		shownCerts.length > 0 && (
 			<>
-				<h2>Certifications</h2>
+				<h2 id="certifications">Certifications</h2>
 				<div class="table-wrap">
 					<table class="data-table">
 						<thead>
@@ -111,7 +141,7 @@ const certBadge = { held: 'good', 'in-progress': 'diff-practitioner', planned: '
 							</tr>
 						</thead>
 						<tbody>
-							{certifications.map((c) => (
+							{shownCerts.map((c) => (
 								<tr>
 									<td>{c.url ? <a href={c.url} rel="noopener" target="_blank">{c.name}</a> : c.name}</td>
 									<td>{c.issuer}</td>

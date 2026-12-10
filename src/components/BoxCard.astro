@@ -18,6 +18,7 @@ const b = box.data;
 				</a>
 			)
 		}
+		{b.review?.traced && <span class="badge good">Code reviewed</span>}
 		<span class={`badge diff-${b.difficulty}`}>{DIFFICULTY_LABELS[b.difficulty]}</span>
 		{b.draft && <span class="badge draft">Draft</span>}
 	</div>
@@ -34,5 +35,6 @@ const b = box.data;
 		</span>
 		{writeup && <a href={`/writeups/${writeup.id}/`}>Read the write-up</a>}
 		{b.repo && <a href={b.repo} rel="noopener" target="_blank">Box source</a>}
+		{b.review?.rule && <a href={b.review.rule} rel="noopener" target="_blank">Semgrep rule</a>}
 	</p>
 </li>

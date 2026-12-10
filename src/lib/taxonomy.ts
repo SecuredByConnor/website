@@ -1,14 +1,39 @@
-// The fixed lists that write-up and note headers are checked against.
-// To add a topic, add a line here, then (if it is on the roadmap) add it to src/data/roadmap.ts.
+// The fixed lists that box, write-up and note headers are checked against.
+// Topics are PortSwigger's Web Security Academy topics, in the Academy's order.
+// To add one, add a line here and a matching line in src/data/roadmap.ts.
 
 export const TOPICS = {
-	'api-testing': 'API testing',
-	graphql: 'GraphQL',
-	jwt: 'JWT',
-	oauth: 'OAuth / OIDC',
+	'sql-injection': 'SQL injection',
+	xss: 'Cross-site scripting',
+	csrf: 'CSRF',
+	clickjacking: 'Clickjacking',
+	dom: 'DOM-based vulnerabilities',
+	cors: 'CORS',
+	xxe: 'XXE injection',
 	ssrf: 'SSRF',
-	nosql: 'NoSQL injection',
+	'request-smuggling': 'HTTP request smuggling',
+	'command-injection': 'OS command injection',
+	ssti: 'Server-side template injection',
+	'path-traversal': 'Path traversal',
+	'access-control': 'Access control',
+	authentication: 'Authentication',
+	websockets: 'WebSockets',
+	'cache-poisoning': 'Web cache poisoning',
+	deserialisation: 'Insecure deserialisation',
+	'information-disclosure': 'Information disclosure',
 	'business-logic': 'Business logic',
+	'host-header': 'HTTP Host header attacks',
+	oauth: 'OAuth / OIDC',
+	'file-upload': 'File upload',
+	jwt: 'JWT',
+	'essential-skills': 'Essential skills',
+	'prototype-pollution': 'Prototype pollution',
+	graphql: 'GraphQL',
+	'race-conditions': 'Race conditions',
+	nosql: 'NoSQL injection',
+	'api-testing': 'API testing',
+	'web-llm': 'Web LLM attacks',
+	'cache-deception': 'Web cache deception',
 } as const;
 
 export type TopicId = keyof typeof TOPICS;

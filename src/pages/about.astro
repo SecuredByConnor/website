@@ -5,20 +5,28 @@ import Base from '../layouts/Base.astro';
 
 const skills = [
 	{
-		area: 'Web application testing',
-		items: ['Burp Suite', 'API testing', 'GraphQL', 'JWT', 'OAuth / OIDC', 'SSRF'],
+		area: 'Web and API testing',
+		items: ['OWASP Top 10', 'OWASP API Top 10', 'REST', 'GraphQL', 'JWT', 'OAuth / OIDC', 'SSRF', 'IDOR', 'XSS', 'SQLi'],
+	},
+	{ area: 'Infrastructure', items: ['Nmap', 'SMB enumeration', 'DNS'] },
+	{ area: 'Tools', items: ['Burp Suite', 'OWASP ZAP', 'Metasploit', 'Wireshark', 'Docker', 'Git'] },
+	{ area: 'Scripting', items: ['Python', 'Bash'] },
+	{ area: 'Platforms', items: ['Kali Linux', 'Windows', 'AWS', 'Azure'] },
+	{ area: 'Reporting', items: ['CVSS 3.1', 'MITRE ATT&CK'] },
+];
+
+// Newest first. No employer names: the site is public.
+const experience = [
+	{ role: 'Penetration Tester', years: '2026 to present', summary: 'Web application and API testing.' },
+	{
+		role: 'Penetration Tester, industry placement',
+		years: '2023 to 2024',
+		summary: 'A year of real engagements, vulnerability assessments and client reporting.',
 	},
 	{
-		area: 'Infrastructure enumeration',
-		items: ['Nmap', 'SMB (smbclient, smbmap, enum4linux, rpcclient)', 'DNS'],
-	},
-	{
-		area: 'Scripting and tooling',
-		items: ['Python', 'Bash', 'Git', 'Docker'],
-	},
-	{
-		area: 'Reporting',
-		items: ['CVSS 3.1 scoring', 'MITRE ATT&CK mapping', 'Clear findings with practical fixes'],
+		role: '1st and 2nd Line Support Engineer',
+		years: '2019 to 2021',
+		summary: 'Support roles at two companies, working across enterprise environments.',
 	},
 ];
 ---
@@ -29,12 +37,12 @@ const skills = [
 			<p class="eyebrow">About</p>
 			<h1>Connor Stevenson Forrester</h1>
 			<p class="lede">
-				I'm a penetration tester with a focus on web applications. I like finding the small, overlooked behaviour that
-				turns into a real attack chain, and then explaining it clearly enough that it gets fixed.
+				I'm a penetration tester specialising in web applications and APIs. I enjoy learning, and there's always
+				something new to figure out in this field.
 			</p>
 			<p>
 				During my degree I spent a year on an industry placement as a penetration tester, working on real engagements,
-				carrying out vulnerability assessments and writing reports to professional standards. Alongside this, I've
+				carrying out vulnerability assessments and writing reports to professional standards. Before that, I
 				worked as a 1st and 2nd line support engineer at two different companies, which taught me how enterprise
 				systems fail and how to troubleshoot under pressure.
 			</p>
@@ -46,14 +54,15 @@ const skills = [
 
 			<h2>Experience</h2>
 			<ol class="timeline">
-				<li>
-					<h3>Penetration Tester, industry placement</h3>
-					<p>A year of real engagements, vulnerability assessments and client reporting.</p>
-				</li>
-				<li>
-					<h3>1st and 2nd Line Support Engineer</h3>
-					<p>Support roles at two companies, working across enterprise environments.</p>
-				</li>
+				{
+					experience.map((e) => (
+						<li>
+							<h3>{e.role}</h3>
+							<p class="timeline-years">{e.years}</p>
+							{e.summary && <p>{e.summary}</p>}
+						</li>
+					))
+				}
 			</ol>
 
 			<h2>Competitions</h2>
@@ -76,6 +85,8 @@ const skills = [
 					))
 				}
 			</ul>
+
+			<p class="about-closing">Outside work you'll usually find me gaming, building LEGO or reading.</p>
 		</div>
 
 		<aside class="side-panel" aria-label="Certifications and contact">

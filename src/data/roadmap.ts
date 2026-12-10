@@ -1,30 +1,75 @@
-import type { TopicId } from '../lib/taxonomy';
+import { TOPIC_IDS, type TopicId } from '../lib/taxonomy';
 
-// Learning progress. Update a topic's status as you work through it.
-// Whether a topic has been tested in a box is worked out from write-up headers, so it is not set here.
+// Learning progress, trimmed for the public site: for each phase, only what is done,
+// what is in progress and the next step. The full plan stays private in
+// ~/projects/UPSKILLING-PLAN.md, PLAN.md and INDEX.md. This page is public, so keep
+// anything about job moves, employers or clients out of it.
+// To update: move a line from next, to inProgress, to done.
 
-export type TopicStatus = 'studied' | 'in-progress' | 'planned';
+// ---- Web Security Academy topics -------------------------------------------------
 
-export const TOPIC_STATUS_LABELS: Record<TopicStatus, string> = {
-	studied: 'Studied',
-	'in-progress': 'In progress',
-	planned: 'Planned',
+export type TopicStatus = 'studied' | 'in-progress' | 'not-started';
+
+// Topics not listed here are 'not-started'. Used for the home page's topics studied count.
+const topicStatus: Partial<Record<TopicId, TopicStatus>> = {
+	'api-testing': 'studied',
+	graphql: 'studied',
+	jwt: 'studied',
+	oauth: 'studied',
+	ssrf: 'studied',
 };
 
-export const roadmap: { topic: TopicId; status: TopicStatus }[] = [
-	{ topic: 'api-testing', status: 'studied' },
-	{ topic: 'graphql', status: 'studied' },
-	{ topic: 'jwt', status: 'studied' },
-	{ topic: 'oauth', status: 'studied' },
-	{ topic: 'ssrf', status: 'studied' },
-	{ topic: 'nosql', status: 'planned' },
-	{ topic: 'business-logic', status: 'planned' },
+
+export const webTopics: { topic: TopicId; status: TopicStatus }[] = TOPIC_IDS.map((topic) => ({
+	topic,
+	status: topicStatus[topic] ?? 'not-started',
+}));
+
+// ---- Current phase ------------------------------------------------------------------
+
+// Phase 1 is shown as progress bars. A bar appears only once its track has progress;
+// until then the track is covered by a "Now:" line. Update the numbers and lines here
+// as things move. Full detail stays in ~/projects/PLAN.md and INDEX.md.
+export const currentPhase = {
+	number: '1',
+	title: 'Web and API security, Python and BSCP',
+	academy: {
+		next: 'NoSQL injection and business logic',
+	},
+	mooc: {
+		name: 'Python MOOC',
+		partsDone: 0, // the bar appears once this is 1 or more
+		totalParts: 14,
+	},
+	boxes: {
+		next: 'Box 02, Practitioner tier', // shown once the first box is solved
+	},
+	codeReview: {
+		next: 'Code review of the next solved box', // shown once the first review is done
+	},
+	// Lines for tracks that have no bar yet. Each hides itself once its bar appears:
+	// 'boxes' once the first box is solved, 'mooc' once a MOOC part is done, and
+	// 'review' (shown only after a box is solved) once the first code review is done.
+	now: [
+		{ text: 'solving Box 01, with its code review to follow', until: 'boxes' },
+		{ text: 'code review of Box 01', until: 'review' },
+		{ text: 'working through Part 1 of the Python MOOC', until: 'mooc' },
+	] as { text: string; until: 'boxes' | 'review' | 'mooc' }[],
+};
+
+// The next one or two phases, in muted text at the bottom of the card.
+export const comingUp: { number: string; title: string }[] = [
+	{ number: '2', title: 'Active Directory' },
+	{ number: '3', title: 'OSCP' },
 ];
+
+// ---- Certifications -----------------------------------------------------------------
 
 export type Certification = {
 	name: string;
 	issuer: string;
 	status: 'held' | 'in-progress' | 'planned';
+	next?: boolean; // the next planned certification; other planned ones are not shown
 	year?: number;
 	url?: string;
 };
@@ -32,10 +77,10 @@ export type Certification = {
 export const CERT_STATUS_LABELS: Record<Certification['status'], string> = {
 	held: 'Held',
 	'in-progress': 'In progress',
-	planned: 'Planned',
+	planned: 'Next',
 };
 
-// The certifications sections on Progress and About stay hidden while this list is empty.
+// The full list is in the private plan; only held, in-progress and next are kept here.
 export const certifications: Certification[] = [
 	{
 		name: 'Burp Suite Certified Practitioner (BSCP)',
@@ -47,6 +92,7 @@ export const certifications: Certification[] = [
 		name: 'Offensive Security Certified Professional (OSCP)',
 		issuer: 'OffSec',
 		status: 'planned',
+		next: true,
 		url: 'https://www.offsec.com/courses/pen-200/',
 	},
 ];

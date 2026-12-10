@@ -460,6 +460,124 @@ a.badge.filled:hover {
 	filter: brightness(1.1);
 }
 
+/* Screen-reader-only text */
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+/* Roadmap phases */
+.phase {
+	padding: 0.85rem 1.1rem;
+	border: 1px solid var(--border);
+	border-left: 4px solid var(--border);
+	border-radius: var(--radius);
+	background: var(--surface);
+}
+.phase-in-progress {
+	border-left-color: var(--practitioner);
+}
+.phase-done {
+	border-left-color: var(--accent);
+}
+.phase-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0.25rem 0.9rem;
+}
+.phase-number {
+	font-family: var(--mono);
+	font-size: 0.8rem;
+	color: var(--muted);
+	white-space: nowrap;
+}
+.phase-title {
+	flex: 1 1 14rem;
+	font-family: var(--mono);
+	font-weight: 700;
+	color: var(--heading);
+}
+
+.phase .phase-title {
+	margin: 0;
+	font-size: 1.05rem;
+}
+
+/* Progress bars */
+.pbars {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+	gap: 1rem 2rem;
+	margin-top: 1rem;
+}
+.pbar-head {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 0.2rem 1rem;
+	font-size: 0.95rem;
+}
+.pbar-label {
+	font-weight: 600;
+	color: var(--heading);
+}
+.pbar-value {
+	font-family: var(--mono);
+	font-size: 0.8rem;
+	color: var(--muted);
+}
+.pbar-track {
+	height: 4px;
+	margin-top: 0.4rem;
+	border-radius: 999px;
+	background: var(--border);
+	overflow: hidden;
+}
+.pbar-track span {
+	display: block;
+	height: 100%;
+	border-radius: inherit;
+	background: var(--accent);
+}
+.pbar-next {
+	margin: 0.4rem 0 0;
+	font-size: 0.9rem;
+	color: var(--muted);
+}
+.now-lines {
+	list-style: none;
+	margin: 1rem 0 0;
+	padding: 0;
+	font-size: 0.95rem;
+}
+.now-lines li + li {
+	margin-top: 0.25rem;
+}
+.now-lines strong {
+	font-family: var(--mono);
+	font-size: 0.8rem;
+	color: var(--practitioner);
+}
+.coming-up {
+	margin: 1rem 0 0;
+	padding-top: 0.75rem;
+	border-top: 1px solid var(--border);
+	font-size: 0.9rem;
+	color: var(--muted);
+}
+
+h2[id] {
+	scroll-margin-top: 5rem;
+}
+
 /* Box cards */
 .box-card {
 	scroll-margin-top: 5rem;
@@ -861,4 +979,12 @@ a.badge.filled:hover {
 .timeline p {
 	margin: 0.2rem 0 0;
 	color: var(--muted);
+}
+.timeline .timeline-years {
+	margin-top: 0.1rem;
+	font-family: var(--mono);
+	font-size: 0.8rem;
+}
+.about-closing {
+	margin-top: 2rem;
 }

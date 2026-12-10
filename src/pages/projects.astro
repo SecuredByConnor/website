@@ -1,4 +1,5 @@
 ---
+import { PYTHON_REPO, pythonTools } from '../data/tracks';
 import Base from '../layouts/Base.astro';
 import { boxLabel, getBoxes, getProjects } from '../lib/content';
 import { DIFFICULTY_LABELS, PROJECT_STATUS_LABELS, TOPICS } from '../lib/taxonomy';
@@ -7,85 +8,107 @@ const projects = await getProjects();
 
 // Box repos come straight from box entries: any solved box with a public repo is listed.
 const boxes = (await getBoxes()).filter(({ box }) => box.data.repo);
+
+// Finished Python practice tools (src/data/tracks.ts) join the main Tools list with a tag.
+const pyTools = pythonTools.map((t) => ({
+	...t,
+	href: PYTHON_REPO ? (t.path ? `${PYTHON_REPO}/tree/main/${t.path}` : PYTHON_REPO) : undefined,
+}));
+const hasTools = projects.length > 0 || pyTools.length > 0;
 ---
 
-<Base title="Projects" description="Security tools I build and the source of the practice boxes I have solved.">
+<Base title="Projects" description="Security tools I build to make testing faster.">
 	<h1>Projects</h1>
-	<p class="page-intro">Tools I build to make testing faster, and the source code of the practice boxes I've solved.</p>
+	<p class="page-intro">
+		Tools I build to make testing faster{boxes.length > 0 && ", and the source code of the practice boxes I've solved"}.
+	</p>
 
-	<h2>Tools</h2>
 	{
-		projects.length > 0 ? (
-			<ul class="card-grid">
-				{projects.map(({ data: p }) => (
-					<li class="card">
-						<div class="card-meta">
-							<span class={`badge ${p.status === 'archived' ? 'neutral' : 'good'}`}>{PROJECT_STATUS_LABELS[p.status]}</span>
-							{p.private && <span class="badge neutral">Private repo</span>}
-						</div>
-						<h3>
-							{p.repo && !p.private ? (
-								<a class="stretched" href={p.repo} rel="noopener" target="_blank">
-									{p.name}
-								</a>
-							) : (
-								p.name
+		hasTools && (
+			<>
+				<h2>Tools</h2>
+				<ul class="card-grid">
+					{projects.map(({ data: p }) => (
+						<li class="card">
+							<div class="card-meta">
+								<span class={`badge ${p.status === 'archived' ? 'neutral' : 'good'}`}>{PROJECT_STATUS_LABELS[p.status]}</span>
+								{p.private && <span class="badge neutral">Private repo</span>}
+							</div>
+							<h3>
+								{p.repo && !p.private ? (
+									<a class="stretched" href={p.repo} rel="noopener" target="_blank">
+										{p.name}
+									</a>
+								) : (
+									p.name
+								)}
+							</h3>
+							<p>{p.summary}</p>
+							{p.stack.length > 0 && (
+								<ul class="chips" aria-label="Built with">
+									{p.stack.map((s) => (
+										<li class="chip">{s}</li>
+									))}
+								</ul>
 							)}
-						</h3>
-						<p>{p.summary}</p>
-						{p.stack.length > 0 && (
-							<ul class="chips" aria-label="Built with">
-								{p.stack.map((s) => (
-									<li class="chip">{s}</li>
-								))}
-							</ul>
-						)}
-					</li>
-				))}
-			</ul>
-		) : (
-			<div class="empty">
-				<p>No tools listed yet.</p>
-			</div>
+						</li>
+					))}
+					{pyTools.map((t) => (
+						<li class="card">
+							<div class="card-meta">
+								<span class="badge neutral">Python practice</span>
+							</div>
+							<h3>
+								{t.href ? (
+									<a class="stretched" href={t.href} rel="noopener" target="_blank">
+										{t.title}
+									</a>
+								) : (
+									t.title
+								)}
+							</h3>
+							<p>{t.summary}</p>
+						</li>
+					))}
+				</ul>
+			</>
 		)
 	}
 
-	<h2>Practice boxes</h2>
-	<p class="page-intro">
-		Each box has its own made-up setting and story. Its source is published once I've solved it; the boxes are
-		generated for me to practise on, and each repo says so.
-	</p>
 	{
-		boxes.length > 0 ? (
-			<ul class="card-grid">
-				{boxes.map(({ box, writeup }) => (
-					<li class="card">
-						<div class="card-meta">
-							<span class={`badge diff-${box.data.difficulty}`}>{DIFFICULTY_LABELS[box.data.difficulty]}</span>
-						</div>
-						<h3>
-							<a class="stretched" href={box.data.repo} rel="noopener" target="_blank">
-								{boxLabel(box)}
-							</a>
-						</h3>
-						<p class="box-theme">{box.data.theme}</p>
-						<ul class="chips" aria-label="Topics">
-							{box.data.topics.map((t) => (
-								<li class="chip">{TOPICS[t]}</li>
-							))}
-						</ul>
-						{writeup && (
-							<p class="card-links box-links">
-								<a href={`/writeups/${writeup.id}/`}>Read the write-up</a>
-							</p>
-						)}
-					</li>
-				))}
-			</ul>
-		) : (
-			<div class="empty">
-				<p>Box repos appear here automatically once a box is solved and its source is published.</p>
-			</div>
+		boxes.length > 0 && (
+			<>
+				<h2>Practice boxes</h2>
+				<p class="page-intro">
+					Each box has its own made-up setting and story. Its source is published once I've solved it; the boxes are
+					generated for me to practise on, and each repo says so.
+				</p>
+				<ul class="card-grid">
+					{boxes.map(({ box, writeup }) => (
+						<li class="card">
+							<div class="card-meta">
+								<span class={`badge diff-${box.data.difficulty}`}>{DIFFICULTY_LABELS[box.data.difficulty]}</span>
+							</div>
+							<h3>
+								<a class="stretched" href={box.data.repo} rel="noopener" target="_blank">
+									{boxLabel(box)}
+								</a>
+							</h3>
+							<p class="box-theme">{box.data.theme}</p>
+							<ul class="chips" aria-label="Topics">
+								{box.data.topics.map((t) => (
+									<li class="chip">{TOPICS[t]}</li>
+								))}
+							</ul>
+							{writeup && (
+								<p class="card-links box-links">
+									<a href={`/writeups/${writeup.id}/`}>Read the write-up</a>
+								</p>
+							)}
+						</li>
+					))}
+				</ul>
+			</>
 		)
 	}
 </Base>

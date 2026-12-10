@@ -1,7 +1,7 @@
 ---
 import BoxCard from '../components/BoxCard.astro';
 import WriteupCard from '../components/WriteupCard.astro';
-import { roadmap } from '../data/roadmap';
+import { webTopics } from '../data/roadmap';
 import Base from '../layouts/Base.astro';
 import { getBoxes, getNotes, getProjects, getWriteups } from '../lib/content';
 
@@ -9,13 +9,13 @@ const boxes = await getBoxes();
 const writeups = await getWriteups();
 const notes = await getNotes();
 const projects = await getProjects();
-const studied = roadmap.filter((r) => r.status === 'studied').length;
+const studied = webTopics.filter((r) => r.status === 'studied').length;
 
 // Only show a number once there is something to count.
 const stats = [
 	{ value: boxes.length, label: 'boxes solved' },
 	{ value: writeups.length, label: 'write-ups published' },
-	{ value: `${studied}/${roadmap.length}`, show: studied > 0, label: 'roadmap topics studied' },
+	{ value: `${studied}/${webTopics.length}`, show: studied > 0, label: 'Academy topics studied' },
 	{ value: projects.length, label: 'tools and projects' },
 	{ value: notes.length, label: 'technique notes' },
 ].filter((s) => s.show ?? Number(s.value) > 0);

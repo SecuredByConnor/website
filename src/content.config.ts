@@ -19,6 +19,13 @@ const boxes = defineCollection({
 		difficulty: z.enum(DIFFICULTIES),
 		flags: z.number().int().positive(),
 		repo: z.string().url().optional(),
+		// Code review track: input traced to the vulnerable code, and the Semgrep rule written for it.
+		review: z
+			.object({
+				traced: z.boolean().default(false),
+				rule: z.string().url().optional(),
+			})
+			.optional(),
 		draft: z.boolean().default(false),
 	}),
 });
